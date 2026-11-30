@@ -87,13 +87,13 @@ anova(baseline,ai_learning_inx)
 ```
 
 | Grade | Comparison          | Estimated difference (percentage points) | 95% CI |
-|---------------|---------------|----------------------------|---------------|
+|-----------------|-----------------|-----------------------|-----------------|
 | 9     | GPT Tutor − Control | 0.03148                                  |        |
 | 9     | GPT Base - Control  | -0.05183                                 |        |
-| 10    | GPT Tutor − Control |                                          |        |
-| 10    | GPT Base - Control  |                                          |        |
-| 11    | GPT Tutor − Control |                                          |        |
-| 11    | GPT Base - Control  |                                          |        |
+| 10    | GPT Tutor − Control | 0.06396                                  |        |
+| 10    | GPT Base - Control  | 0.11638                                  |        |
+| 11    | GPT Tutor − Control | -0.00388                                 |        |
+| 11    | GPT Base - Control  | -0.25427                                 |        |
 
 We add AI-group:grade level interaction to the model to allow differences in scores of AI-use groups to be different across grade levels.
 

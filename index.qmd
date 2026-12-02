@@ -30,6 +30,7 @@ library(car)
 library(broom)
 library(car)
 library(bestglm)
+library(multcomp)
 learning_orig <- read.csv(
   "https://cmustatistics.github.io/data-repository/data/ai-learning.csv",
   check.names = FALSE
@@ -84,18 +85,39 @@ The diagnostic plots showed that linearity and normality assumptions are general
 ai_learning_inx <- lm(Part3Tot ~  gpa_prev + `Treatment arm` * factor(Year), data = learning)
 summary(ai_learning_inx)
 anova(baseline,ai_learning_inx)
+
+confint(ai_learning_inx)["`Treatment arm`augmented",]
+confint(ai_learning_inx)["`Treatment arm`vanilla",]
+
+K_10_tutor <- matrix(c(0,0,1,0,0,0,1,0,0,0), nrow = 1)
+ten_tutor_contrast <- glht(ai_learning_inx, K_10_tutor)
+confint(ten_tutor_contrast)
+
+K_10_base <- matrix(c(0,0,0,1,0,0,0,1,0,0), nrow = 1)
+ten_base_contrast <- glht(ai_learning_inx, K_10_base)
+confint(ten_base_contrast)
+
+K_11_tutor <- matrix(c(0,0,1,0,0,0,0,0,1,0), nrow = 1)
+eleven_tutor_contrast <- glht(ai_learning_inx, K_11_tutor)
+confint(eleven_tutor_contrast)
+
+K_11_base <- matrix(c(0,0,0,1,0,0,0,0,0,1), nrow = 1)
+eleven_base_contrast <- glht(ai_learning_inx, K_11_base)
+confint(eleven_base_contrast)
 ```
 
-| Grade | Comparison          | Estimated difference (percentage points) | 95% CI |
-|-----------------|-----------------|-----------------------|-----------------|
-| 9     | GPT Tutor − Control | 0.03148                                  |        |
-| 9     | GPT Base - Control  | -0.05183                                 |        |
-| 10    | GPT Tutor − Control | 0.06396                                  |        |
-| 10    | GPT Base - Control  | 0.11638                                  |        |
-| 11    | GPT Tutor − Control | -0.00388                                 |        |
-| 11    | GPT Base - Control  | -0.25427                                 |        |
+| Grade | Comparison | Estimated difference (percentage points) | 95% CI |
+|-----------------|-----------------|---------------------|-----------------|
+| 9 | GPT Tutor − Control | 3.148 | (-2.800358, 9.096173 ) |
+| 9 | GPT Base - Control | -5.183 | (-11.2173075, 0.8508899) |
+| 10 | GPT Tutor − Control | 6.396 | (0.4982, 12.2940) |
+| 10 | GPT Base - Control | 11.638 | (5.734, 17.542) |
+| 11 | GPT Tutor − Control | -0.388 | (-8.624, 7.848) |
+| 11 | GPT Base - Control | -25.427 | (-35.78, -15.08) |
 
-We add AI-group:grade level interaction to the model to allow differences in scores of AI-use groups to be different across grade levels.
+We add AI-group:grade level interaction to the model to allow differences in scores of AI-use groups to be different across grade levels. The conventional F-test suggests that adding interaction improves model fit (F-statistic = 48.98, p-value \< 2.2e-16). However, with unequal variance and possible in-class correlation, the p-value might be unreliable. Holding all other predictors constant, GPT-Base students score an estimated average of 5.183 percentage points lower than control students in grade 9, but an estimated average of 11.638 percentage points higher in grade 10. This difference suggests that the difference between AI use groups is different for different grade levels. The confidence intervals need to be interpreted with caution because they do not account for unequal variance and in-class correlation.
+
+After adding interaction to the model, the linearity and normality assumptions are still met, while the unequal variance is still a concern. Potential in-class correlation also remains.
 
 ### Replace with another question or finding
 

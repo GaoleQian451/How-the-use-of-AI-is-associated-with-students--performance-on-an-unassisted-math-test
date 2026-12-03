@@ -16,7 +16,7 @@ This template suggests one way to tell the story. You may rename, combine, or re
 
 **In one or two short paragraphs, introduce the setting, audience, focused research question, data source, observational unit, response, important predictors, and one important data limitation. Lead with what makes the question worth answering.**
 
-AI may make the study process more efficient. However, not all forms of AI usage are as effective. Comparing unassisted test scores across AI groups can help math instructors make better decisions about how to use AI in class. We obtained the AI Learning dataset from[Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). This study uses data from Turkish high school students from grades 9 to 11. Students did practice problems with three different sources, including standard sources such as their notebooks and textbooks, GPT Base, and GPT Tutor. GPT Base offered general AI help, while GPT Tutor could provide students with hints without giving the solution directly. We only use the test scores in session one and from non-honors classes. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is an individual high school student. The response is a student's unassisted math test decimal score (ranging from 0.00 to 1.00). Important predictors include AI use group, previous GPA, and grade level. Since we only use data from session 1, we only study students' immediate performance and cannot track their long-term performance.
+Many believe that AI makes the math study process better by helping increase students' test scores. But, is that really true? Are all usages of AI for studying equally as helpful, or are some ways of using AI more helpful than others? Comparing unassisted test scores across "AI-usage" groups can help answer these questions, and help students and math instructors make better decisions about how to use AI in the learning process. We obtained the AI Learning dataset from[Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). This study collected data from Turkish high school students in grades 9 to 11. Students completed practice problems in groups of three different AI-usages: no AI-use, GPT Base, and GPT Tutor. GPT Base offered general AI help, while GPT Tutor could only provide students with hints without giving the solution directly. In our analysis, we only used the test scores in session one and from non-honors classes. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is an individual high school student. The response is a student's unassisted math test decimal score (ranging from 0.00 to 1.00). Important predictors include AI use group, previous GPA, and grade level. One primary limitation of this analysis is that, since we are only using data from session 1, we can only study students' immediate performance and cannot track their long-term performance.
 
 ## What the baseline shows
 
@@ -36,8 +36,11 @@ learning_orig <- read.csv(
   check.names = FALSE
 )
 
+# Subsetting the data for session one, no Honors, and takes out all the rows where prev_gpa is NA
 learning <- subset(learning_orig, Session == 1 & Honors == 0)
+learning <- learning[!is.na(learning$gpa_prev), ]
 
+# Sets Treatment arm as a factor and makes control the reference.
 learning$`Treatment arm` <- factor(learning$`Treatment arm`)
 learning$`Treatment arm` <- relevel(learning$`Treatment arm`, ref = "control")
 
@@ -53,20 +56,40 @@ confint(baseline)
 # <your code here>
 ggplot(
   learning,
-  aes(x = factor(Year), y = Part3Tot, color = `Treatment arm`, group =`Treatment arm`)) +
+  aes(
+    x = factor(Year),
+    y = Part3Tot,
+    color = `Treatment arm`,
+    group = `Treatment arm`
+  )
+) +
   stat_summary(fun = mean, geom = "point", size = 3) +
   stat_summary(fun = mean, geom = "line", linewidth = 1) +
-  labs(x = "Grade level", y = "Mean Session 1 unassisted exam score",color = "AI group") +
+  labs(
+    x = "Grade level",
+    y = "Mean Session 1 unassisted exam score",
+    color = "AI group"
+  ) +
   theme_minimal()
+
+ggplot(
+  learning,
+  aes(x = gpa_prev,
+      y = Part3Tot,
+      color = `Treatment arm`)
+) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ Year)
 ```
 
 Fitted Baseline Model:
 
 $$
-\widehat{Part3Tot_i}=-1.738148+0.052384I(Teatment arm_i=augmented)-0.005518 I(Treatmentarm_i=vanilla)+ 1.518148 gpaprev_i+ 0.023248I(Year_i=10) + 0.197296 (Year_i=11)
+ \begin{aligned} \widehat{Part3Tot_i} = {} & -1.738148 + 0.052384\,I(\text{Treatment arm}_i=\text{augmented}) \\ & - 0.005518\,I(\text{Treatment arm}_i=\text{vanilla}) + 1.518148\,gpaprev_i \\ & + 0.023248\,I(\text{Year}_i=10)+ 0.197296\,I(\text{Year}_i=11) \end{aligned} 
 $$
 
-We modeled unassisted math score (Part3Tot) (0-1) using AI group (control, augmented = GPT Tutor, vanilla = GPT Base), previous GPA, and categorical grade level). Control and grade 9 are the reference groups. Holding GPA and previous GPA constant, students using GPT Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals does not account for unequal variance or spatial correlation.
+We modeled unassisted math score (Part3Tot) (0-1) using AI group (control, augmented = GPT Tutor, vanilla = GPT Base), previous GPA, and categorical grade level. Control and grade 9 are the reference groups. Holding GPA and previous GPA constant, students using GPT Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals does not account for unequal variance or spatial correlation.
 
 The interaction plot suggests some interaction in this model. The mean of the GPT Base group is lower than other two groups in grades 9 and 11, while it is higher than the mean of the other two groups in grade 10.
 

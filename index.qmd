@@ -132,7 +132,7 @@ confint(eleven_base_contrast)
 ```
 
 | Grade | Comparison | Estimated difference (percentage points) | 95% CI |
-|-----------------|-----------------|---------------------|-----------------|
+|-----------------|-----------------|--------------------|-----------------|
 | 9 | GPT Tutor − Control | 3.148 | (-2.800358, 9.096173 ) |
 | 9 | GPT Base - Control | -5.183 | (-11.2173075, 0.8508899) |
 | 10 | GPT Tutor − Control | 6.396 | (0.4982, 12.2940) |
@@ -243,12 +243,11 @@ knitr::kable(
 
 ```
 
-Details are in the [AI-use record](ai-use.qmd).
-Contribution of the AI extension: The course-based analysis suggested that the association between AI-use group and test score may differ by grade level. We modeled this pattern with an AI-group-by-grade interaction. However, regression requires us to specify the relationships we want to include, and the models may not capture other nonlinear patterns or interactions. To explore whether a more flexible model would improve prediction, we used AI support to implement a random forest.
+Details are in the [AI-use record](ai-use.qmd). Contribution of the AI extension: The course-based analysis suggested that the association between AI-use group and test score may differ by grade level. We modeled this pattern with an AI-group-by-grade interaction. However, regression requires us to specify the relationships we want to include, and the models may not capture other nonlinear patterns or interactions. To explore whether a more flexible model would improve prediction, we used AI support to implement a random forest.
 
-Verification: Verification was conducted according to how it was outlined in the AI-use record. We observed that the AI code deviated from the official document for the R package randomForest by using the ranger package, whereas the manuel documented the randomForest package. Upon futher investigation, we beleive the results of these packages would be the same. We also noted that the numerical model constrait decisions (such as number of trees and minimum node size) aligned with the manuels recommendations. We also verified that the code ran as expected when ran independently in R-studio.  
+Verification: Verification was conducted according to how it was outlined in the AI-use record. We observed that the AI code deviated from the official document for the R package randomForest by using the ranger package, whereas the manual documented the randomForest package. Upon further investigation, we believe the results of these packages would be the same. We also noted that the numerical model constraint decisions (such as number of trees and minimum node size) aligned with the manual's recommendations. We also verified that the code ran as expected when ran independently in R-studio.
 
-Evaluation: The resulting difference in CV RMSE between the random forest model and our baseline model was small (.31 of difference), with CV RMSE actually favoring the baseline model. Because of this, it is our conclusion that the more complex randomforest model is not necisary to explain the data
+Evaluation: The resulting difference in CV RMSE between the random forest model and our baseline model was small (.31 of difference), with CV RMSE actually favoring the baseline model. Because of this, it is our conclusion that the more complex random forest model is not necessary to explain the data
 
 ## What this means
 

@@ -31,6 +31,8 @@ library(broom)
 library(car)
 library(bestglm)
 library(multcomp)
+library(caret)
+library(ranger)
 learning_orig <- read.csv(
   "https://cmustatistics.github.io/data-repository/data/ai-learning.csv",
   check.names = FALSE
@@ -152,13 +154,101 @@ After adding interaction to the model, the linearity and normality assumptions a
 
 ## A new direction with AI
 
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
-
 ```{r}
-# Implement the verified extension or show its most useful result.
+#AI suggested extension: random forest- see description on AI-use record 
+
+# Use the same response and predictors as the baseline.
+# Drop incomplete rows so both models use the same observations.
+extension_data <- learning %>%
+  transmute(
+    Part3Tot,
+    `Treatment arm` = factor(`Treatment arm`),
+    gpa_prev,
+    Year = factor(Year)
+  ) %>%
+  drop_na()
+
+# Make 10 folds, stratified by grade level.
+set.seed(330)
+folds <- caret::createFolds(
+  extension_data$Year,
+  k = 10,
+  list = TRUE,
+  returnTrain = FALSE
+)
+
+# Predict each held-out fold with both models.
+cv_predictions <- purrr::map_dfr(seq_along(folds), function(i) {
+  test_rows <- folds[[i]]
+  training_data <- extension_data[-test_rows, ]
+  test_data <- extension_data[test_rows, ]
+
+  # Baseline regression
+  baseline_fit <- lm(
+    Part3Tot ~ `Treatment arm` + gpa_prev + Year,
+    data = training_data
+  )
+
+  # ranger's formula interface requires names without spaces.
+  # This is the same treatment-group predictor, renamed for the model.
+  rf_training_data <- training_data %>%
+    rename(treatment_arm = `Treatment arm`)
+
+  rf_test_data <- test_data %>%
+    rename(treatment_arm = `Treatment arm`)
+
+  # Random forest
+  rf_fit <- ranger::ranger(
+    Part3Tot ~ treatment_arm + gpa_prev + Year,
+    data = rf_training_data,
+    num.trees = 500,
+    mtry = 2,
+    min.node.size = 5,
+    seed = 330 + i
+  )
+
+  tibble(
+    fold = i,
+    observed = test_data$Part3Tot,
+    baseline_pred = predict(baseline_fit, newdata = test_data),
+    rf_pred = predict(rf_fit, data = rf_test_data)$predictions
+  )
+})
+
+# Compare pooled out-of-fold RMSE.
+# Multiplying by 100 expresses RMSE in percentage points.
+rmse_comparison <- tibble(
+  Model = c("Baseline regression", "Random forest"),
+  CV_RMSE_percentage_points = 100 * c(
+    sqrt(mean((cv_predictions$observed -
+                 cv_predictions$baseline_pred)^2)),
+    sqrt(mean((cv_predictions$observed -
+                 cv_predictions$rf_pred)^2))
+  )
+) %>%
+  mutate(
+    Difference_from_baseline = CV_RMSE_percentage_points -
+      CV_RMSE_percentage_points[Model == "Baseline regression"]
+  )
+
+knitr::kable(
+  rmse_comparison,
+  digits = 2,
+  col.names = c(
+    "Model",
+    "10-fold CV RMSE (percentage points)",
+    "Difference from baseline"
+  )
+)
+
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
+Contribution of the AI extension: The course-based analysis suggested that the association between AI-use group and test score may differ by grade level. We modeled this pattern with an AI-group-by-grade interaction. However, regression requires us to specify the relationships we want to include, and the models may not capture other nonlinear patterns or interactions. To explore whether a more flexible model would improve prediction, we used AI support to implement a random forest.
+
+Verification: Verification was conducted according to how it was outlined in the AI-use record. We observed that the AI code deviated from the official document for the R package randomForest by using the ranger package, whereas the manuel documented the randomForest package. Upon futher investigation, we beleive the results of these packages would be the same. We also noted that the numerical model constrait decisions (such as number of trees and minimum node size) aligned with the manuels recommendations. We also verified that the code ran as expected when ran independently in R-studio.  
+
+Evaluation: The resulting difference in CV RMSE between the random forest model and our baseline model was small (.31 of difference), with CV RMSE actually favoring the baseline model. Because of this, it is our conclusion that the more complex randomforest model is not necisary to explain the data
 
 ## What this means
 

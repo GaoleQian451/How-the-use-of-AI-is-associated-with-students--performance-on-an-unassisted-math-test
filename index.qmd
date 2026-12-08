@@ -68,16 +68,6 @@ ggplot(
     color = "AI group"
   ) +
   theme_minimal()
-
-ggplot(
-  learning,
-  aes(x = gpa_prev,
-      y = Part3Tot,
-      color = `Treatment arm`)
-) +
-  geom_point(alpha = 0.4) +
-  geom_smooth(method = "lm", se = FALSE) +
-  facet_wrap(~ Year)
 ```
 
 Fitted Baseline Model:

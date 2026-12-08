@@ -160,12 +160,6 @@ cd <- cooks.distance(ai_learning_inx)
 # Look at the largest values
 sort(cd, decreasing = TRUE)[1:10]
 
-# Plot Cook's distance
-plot(cd, type = "h", 
-     ylab = "Cook's distance", 
-     main = "Cook's Distance for ai_learning_inx")
-abline(h = 4/length(cd), col = "red", lty = 2)  # common cutoff
-
 # Identify observations above the cutoff
 infl <- which(cd > 4/length(cd))
 

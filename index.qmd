@@ -16,7 +16,7 @@ This template suggests one way to tell the story. You may rename, combine, or re
 
 **In one or two short paragraphs, introduce the setting, audience, focused research question, data source, observational unit, response, important predictors, and one important data limitation. Lead with what makes the question worth answering.**
 
-Many believe that AI makes the math study process better by helping increase students' test scores. But, is that really true? Are all usages of AI for studying equally as helpful, or are some ways of using AI more helpful than others? Comparing unassisted test scores across "AI-usage" groups can help answer these questions, and help students and math instructors make better decisions about how to use AI in the learning process. We obtained the AI Learning dataset from[Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). This study collected data from Turkish high school students in grades 9 to 11. Students completed practice problems in groups of three different AI-usages: no AI-use, GPT Base, and GPT Tutor. GPT Base offered general AI help, while GPT Tutor could only provide students with hints without giving the solution directly. In our analysis, we only used the test scores in session one and from non-honors classes. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is an individual high school student. The response is a student's unassisted math test decimal score (ranging from 0.00 to 1.00). Important predictors include AI use group, previous GPA, and grade level. One primary limitation of this analysis is that, since we are only using data from session 1, we can only study students' immediate performance and cannot track their long-term performance.
+Many believe that generative AI improves the study process for math classes, evidenced by assisting in increasing students' test scores. But, is that really true? Are all usages of AI for studying equally as helpful, or are some ways of using AI more helpful than others? Comparing unassisted test scores across "AI-usage" groups can help answer these questions, and help students and math instructors make better decisions about how to use AI in the learning process. We obtained the AI Learning dataset from [Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). This study collected data from Turkish high school students in grades 9 to 11. Students completed practice problems in groups of three different AI-usages: no AI-use, GPT Base, and GPT Tutor. GPT Base offered general AI help, while GPT Tutor could only provide students with hints without giving the solution directly. In our analysis, we only used the test scores in session one and from non-honors classes. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is an individual high school student. The response is a student's unassisted math test decimal score (ranging from 0.00 to 1.00). Important predictors include AI use group, previous GPA, and grade level. One primary limitation of this analysis is that, since we are only using data from session 1, we can only study students' immediate performance and cannot track their long-term performance.
 
 ## What the baseline shows
 
@@ -33,6 +33,9 @@ library(bestglm)
 library(multcomp)
 library(caret)
 library(ranger)
+library(lmtest)
+library(splines)
+
 learning_orig <- read.csv(
   "https://cmustatistics.github.io/data-repository/data/ai-learning.csv",
   check.names = FALSE
@@ -91,7 +94,7 @@ $$
  \begin{aligned} \widehat{Part3Tot_i} = {} & -1.738148 + 0.052384\,I(\text{Treatment arm}_i=\text{augmented}) \\ & - 0.005518\,I(\text{Treatment arm}_i=\text{vanilla}) + 1.518148\,gpaprev_i \\ & + 0.023248\,I(\text{Year}_i=10)+ 0.197296\,I(\text{Year}_i=11) \end{aligned} 
 $$
 
-We modeled unassisted math score (Part3Tot) (0-1) using AI group (control, augmented = GPT Tutor, vanilla = GPT Base), previous GPA, and categorical grade level. Control and grade 9 are the reference groups. Holding GPA and previous GPA constant, students using GPT Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals does not account for unequal variance or spatial correlation.
+We modeled unassisted math score (Part3Tot) (0-1) using AI group (control, augmented = GPT Tutor, vanilla = GPT Base), previous GPA, and categorical grade level. Control and grade 9 are the reference groups. Holding GPA and previous GPA constant, students using GPT Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals do not account for unequal variance or spatial correlation.
 
 The interaction plot suggests some interaction in this model. The mean of the GPT Base group is lower than other two groups in grades 9 and 11, while it is higher than the mean of the other two groups in grade 10.
 
@@ -150,7 +153,60 @@ After adding interaction to the model, the linearity and normality assumptions a
 
 ```{r}
 # Analysis code for this part.
+
+# Cook's distance
+cd <- cooks.distance(ai_learning_inx)
+
+# Look at the largest values
+sort(cd, decreasing = TRUE)[1:10]
+
+# Plot Cook's distance
+plot(cd, type = "h", 
+     ylab = "Cook's distance", 
+     main = "Cook's Distance for ai_learning_inx")
+abline(h = 4/length(cd), col = "red", lty = 2)  # common cutoff
+
+# Identify observations above the cutoff
+infl <- which(cd > 4/length(cd))
+
+length(infl)
+
+# Removes the influential observations
+learning_noinfl <- learning[-infl, ]
+
+ai_learning_inx_noinfl <- lm(
+  Part3Tot ~ gpa_prev + `Treatment arm` * factor(Year),
+  data = learning_noinfl
+)
+
+# Comparative summaries between the model with and without the most influential observations
+summary(ai_learning_inx)
+summary(ai_learning_inx_noinfl)
+
+# Multicollinearity diagnostic
+vif(ai_learning_inx)
+
+# Heteroscedasticity diagnostics
+bptest(ai_learning_inx)
+
+data.frame(
+  fitted = fitted(ai_learning_inx),
+  residuals = resid(ai_learning_inx)
+) |>
+  ggplot(aes(x = fitted, y = residuals)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "red") +
+  geom_smooth(se = FALSE, color = "blue") +
+  labs(
+    x = "Fitted values",
+    y = "Residuals",
+    title = "Residuals vs Fitted Values"
+  ) +
+  theme_minimal()
+
 ```
+
+Of main concern to us in this dataset is the heteroscedasticity, as well as multicollinearity and the general robustness of the model. The analysis of cook's distance above tells us that there are 38 observations that exceed our general cutoff of 0.005291, with the greatest distance being about 6 times greater than this cutoff. Comparing models with and without these unduly influential observations, we find that removing these data points does substantially impact the coefficients for treatment arm augmented:factor(Year)11 and treatment arm vanilla:factor(Year)11, even to the point that the former interaction term's p-value becomes statistically significant. Even though the impact is substantial, it ultimately doesn't matter the most in the context of our model. Most of the coefficients are relatively unchanged, and even the changed coefficients don't heavily impact our overall conclusion. There are too many observations to responsibly remove just because they don't fit perfectly in the model. Analyzing the adjusted GVIF'S, we found there to be no values over 2, and as such it is unlikely that multicollinearity will be an issue for this model. For heteroscedasticity, the Breusch-Pagan test yielded a very low p-value of 7.268e-11. This tells us that unequal variance is likely an issue for the model, but given how large n is the bp test alone is inconclusive in terms of determining just how much of a problem it is. The fitted-residuals plot shows a very mild parabolic looking fitted curve with a some subtle funneling. This suggests that the severity of the unequal variance according to the bp test was inflated slightly by the high n.  Through these two diagnostics we can conclude that heteroscedasticity is a small but present part of the data.
 
 ## A new direction with AI
 

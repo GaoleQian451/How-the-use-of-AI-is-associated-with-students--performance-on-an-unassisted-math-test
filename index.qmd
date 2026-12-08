@@ -8,19 +8,11 @@ description: "A project exploring how AI use is associated with students' perfor
 
 **Narrative word count:** Replace with a number from 750 to 1,000.
 
-::: callout-tip
-This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
-:::
-
 ## The question
 
-**In one or two short paragraphs, introduce the setting, audience, focused research question, data source, observational unit, response, important predictors, and one important data limitation. Lead with what makes the question worth answering.**
-
-AI is often used by students to study for tests, but is it really helping? Are all usages of AI for studying equally as helpful, or are some ways more helpful than others? Comparing unassisted test scores across "AI-usage" groups can help answer these questions, and help students and math instructors make better decisions about how to use AI in the learning process. We obtained the AI Learning dataset from [Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). This study collected data from Turkish high school students in grades 9 to 11. Students completed practice problems in groups of three different AI-usages: no AI-use, GPT Base, and GPT Tutor. GPT Base offered general AI help, while GPT Tutor could only provide students with hints without giving the solution directly. In our analysis, we only used the test scores in session one and from non-honors classes. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is an individual high school student. The response is a student's unassisted math test decimal score (ranging from 0.00 to 1.00). Important predictors include AI use group, previous GPA, and grade level. One primary limitation of this analysis is that, since we are only using data from session 1, we can only study students' immediate performance and cannot track their long-term performance.
+AI is often used by students to study for tests, but are all usages of AI for studying equally as helpful? Comparing unassisted test scores across "AI-usage" groups can help students and math instructors better decides how to use AI for learning. We obtained the AI Learning dataset from [Carnegie Mellon Statistics & Data Science Data Repository](https://cmustatistics.github.io/data-repository/technology/ai-learning.html). We use Session one data from Turkish high school students in grades 9 to 11 and non-honored class. Students practiced problems with no AI-use (control), GPT-Base, or GPT-Tutor. GPT-Base offered general AI help, while GPT-Tutor only provided hints without giving the solution directly. The primary research question is how different uses of AI are associated with unassisted math test scores, after accounting for previous GPA and grade level. The observational unit is one high school student. The response is a student's unassisted math test decimal score (ranging from 0 to 1). Predictors are AI groups, previous GPA, and grade level. However, only using data from session 1 allows us to study students' immediate performance but not long-term performance.
 
 ## What the baseline shows
-
-**Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
 
 ```{r}
 # Load packages and data, document preparation, and fit the baseline.
@@ -94,7 +86,7 @@ $$
  \begin{aligned} \widehat{Part3Tot_i} = {} & -1.738148 + 0.052384\,I(\text{Treatment arm}_i=\text{augmented}) \\ & - 0.005518\,I(\text{Treatment arm}_i=\text{vanilla}) + 1.518148\,gpaprev_i \\ & + 0.023248\,I(\text{Year}_i=10)+ 0.197296\,I(\text{Year}_i=11) \end{aligned} 
 $$
 
-We modeled unassisted math score (Part3Tot) (0-1) using AI group (control, augmented = GPT Tutor, vanilla = GPT Base), previous GPA, and categorical grade level. Control and grade 9 are the reference groups. Holding GPA and previous GPA constant, students using GPT Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals do not account for unequal variance or spatial correlation.
+We modeled unassisted math score (Part3Tot) using AI group (control, augmented = GPT-Tutor, vanilla = GPT-Base), previous GPA, and categorical grade level. Control and grade 9 are the reference groups. Holding grade level and previous GPA constant, students using GPT-Tutor score, on average, 4.4839 percentage points higher (95% CI: \[0.67, 8.30\] percentage points) and students who use GPT-Base score, on average, 0.6391 percentage points lower (95% CI: \[−4.64, 3.36\] percentage points) on the unassisted math test than students in the control group. These intervals do not account for unequal variance or spatial correlation.
 
 The interaction plot suggests some interaction in this model. The mean of the GPT Base group is lower than other two groups in grades 9 and 11, while it is higher than the mean of the other two groups in grade 10.
 
@@ -102,11 +94,7 @@ The diagnostic plots showed that linearity and normality assumptions are general
 
 ## Going beyond the baseline
 
-**Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
-
 ### How interaction is presented in the model
-
-**Present one method and its most useful evidence.**
 
 ```{r}
 # Analysis code for this part.
@@ -135,7 +123,7 @@ confint(eleven_base_contrast)
 ```
 
 | Grade | Comparison | Estimated difference (percentage points) | 95% CI |
-|-----------------|-----------------|--------------------|-----------------|
+|------------------|------------------|-------------------|------------------|
 | 9 | GPT Tutor − Control | 3.148 | (-2.800358, 9.096173 ) |
 | 9 | GPT Base - Control | -5.183 | (-11.2173075, 0.8508899) |
 | 10 | GPT Tutor − Control | 6.396 | (0.4982, 12.2940) |
@@ -143,13 +131,11 @@ confint(eleven_base_contrast)
 | 11 | GPT Tutor − Control | -0.388 | (-8.624, 7.848) |
 | 11 | GPT Base - Control | -25.427 | (-35.78, -15.08) |
 
-We add AI-group:grade level interaction to the model to allow differences in scores of AI-use groups to be different across grade levels. The conventional F-test suggests that adding interaction improves model fit (F-statistic = 48.98, p-value \< 2.2e-16). However, with unequal variance and possible in-class correlation, the p-value might be unreliable. Holding all other predictors constant, GPT-Base students score an estimated average of 5.183 percentage points lower than control students in grade 9, but an estimated average of 11.638 percentage points higher in grade 10. This difference suggests that the difference between AI use groups is different for different grade levels. The confidence intervals need to be interpreted with caution because they do not account for unequal variance and in-class correlation.
+We add AI-group:grade level interaction to the model to allow differences in scores of AI-use groups to be different across grade levels. The conventional F-test suggests that adding interaction improves model fit (F-statistic = 48.98, p-value \< 2.2e-16). However, with unequal variance and possible in-class correlation, the p-value might be unreliable. Holding all other predictors constant, GPT-Base students score an estimated average of 5.183 percentage points lower than control students in grade 9, but an estimated average of 11.638 percentage points higher in grade 10. This suggests that the difference between AI use groups is different for different grade levels. The confidence intervals need to be interpreted with caution because they do not account for unequal variance and in-class correlation.
 
 After adding interaction to the model, the linearity and normality assumptions are still met, while the unequal variance is still a concern. Potential in-class correlation also remains.
 
 ### Replace with another question or finding
-
-**Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
 
 ```{r}
 # Analysis code for this part.
@@ -203,7 +189,7 @@ data.frame(
 
 Of main concern to us in this dataset is the heteroscedasticity, as well as multicollinearity and the general robustness of the model. The analysis above tells us that there are 38 observations that exceed our general CD cutoff of 0.005291, with the greatest distance being about 6 times greater than this cutoff. Comparing models with and without these influential observations, we find that they do substantially impact the coefficients for treatment_arm_augmented:factor(Year)11 and treatment_arm_vanilla:factor(Year)11. Though the impact is substantial, most of the coefficients are relatively unchanged, and even the changed coefficients don't heavily impact our overall conclusion. There are too many influential observations to responsibly remove here.
 
-Analyzing the adjusted GVIF'S, we found relatively small values, and as such multicollinearity is unlikely to be an issue. 
+Analyzing the adjusted GVIF'S, we found relatively small values, and as such multicollinearity is unlikely to be an issue.
 
 For heteroscedasticity, the Breusch-Pagan test yielded a very low p-value of 7.268e-11. This tells us that unequal variance is likely an issue for the model, but n is large so the issue may not be that severe. The fitted-residuals plot shows a very mild parabolic-looking fitted curve with some subtle funneling. This suggests that the severity of the unequal variance according to the bp test was inflated slightly by the high n, and that heteroscedasticity is present but relatively small.
 
@@ -306,13 +292,11 @@ Evaluation: The resulting difference in CV RMSE between the random forest model 
 
 ## What this means
 
-**Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
-
 Is AI use a significant potential indicator for math test scores? According to this analysis, it depends on the other factors at play. It, seems that the effect of AI use on test score is significantly affected by grade level, with GPT-base use being associated with lower estimated test scores in grades 9 and 11 and higher test scores in grade 10. GPT-tutor is associated with similar or slightly higher test scores to the control across each level, and is generally associated with higher test scores than GPT-base overall, though not conclusively. Our strongest and most consistent finding across models is that there is a significant positive relationship between gpa-prev and test score. The main limitation of this analysis is that, due to the experimental design and scope of our analysis, we can't accurately extrapolate our model to apply our findings generally to other students. Our diagnostics also uncovered a small problem of unequal variances and large Cook's distances; this means that some of the coefficient estimates are sensitive to overyly influential observations, and that our standard errors may be a little off. There seems to be more to investigate here with GPT-base since it trends so differently from the rest of the data. A logical and interesting next step would be to do another analysis focusing on how the effect GPT-base on test scores is affected by other unexplored factors like teacher, or some combination of predictors that could potentially qualify a class's difficulty and teaching method.
 
 ## Data and code
 
-- **Data:** Replace with a working source link or citation and any brief acquisition note needed to reproduce the project.
-- **Repository:** Replace with your repository URL.
+- **Data:** <https://cmustatistics.github.io/data-repository/technology/ai-learning.html>
+- **Repository:** <https://github.com/GaoleQian451/How-the-use-of-AI-is-associated-with-students--performance-on-an-unassisted-math-test>
 - [AI-use record](ai-use.qmd)
-- **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
+- **Other sources:** document for random forest R package: <https://cran.r-project.org/web/packages/randomForest/randomForest.pdf>

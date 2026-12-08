@@ -125,7 +125,7 @@ We add AI-group:grade level interaction to the model to allow differences in sco
 
 After adding interaction to the model, the linearity and normality assumptions are still met, while the unequal variance is still a concern. Potential in-class correlation also remains.
 
-### Replace with another question or finding
+### Diagnostics: Influence sensitivity, multicollinearity, and heteroscedasticity
 
 ```{r}
 # Analysis code for this part.

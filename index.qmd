@@ -278,8 +278,6 @@ Contribution of extension: The course analysis suggested that AI-use group’s a
 
 Verification and Evaluation: See [AI-use record](ai-use.qmd).
 
-
-
 ## What this means
 
 Is AI use a significant indicator for math test scores? It depends on the other factors at play. It seems the effect of AI use on test score is significantly affected by grade level, with GPT-base being associated with lower estimated test scores in grades 9 and 11 and higher test scores in grade 10. GPT-tutor is associated with similar or slightly higher test scores to the control across each level, and is generally associated with higher test scores than GPT-base, though not conclusively. Our strongest and most consistent finding across models is that there is a significant positive relationship between gpa-prev and test score. The limitation of this analysis is that, due to the experimental design and scope of our analysis, we can't accurately extrapolate our model to apply our findings generally to other students. Our diagnostics uncovered a small problem of unequal variances and large Cook's distances; this means that some of the coefficient estimates are sensitive to overly influential observations, and our standard errors may be a little off. There seems to be more to investigate with GPT-base since it trends differently from the rest of the data. A logical next step would be another analysis focusing on how the effect GPT-base on test scores is affected by unexplored factors like teacher, or some combination of predictors that could qualify a class's difficulty and teaching method.

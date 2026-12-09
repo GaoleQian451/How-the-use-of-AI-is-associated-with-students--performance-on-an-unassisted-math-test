@@ -2678,10 +2678,9 @@ font-size: 0.88rem;
 </header>
 
 
-<p>This page is a work log, not a second report. Short bullets are welcome. It is separate from the final case study and does not count toward the 750 to 1,000 word range.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p><strong>AI system and date:</strong> ChatGPT, November 4, 2026.</p>
+<p><strong>AI system and date:</strong> ChatGPT, November 4, 2026; December 3, 2026</p>
 <p><strong>Before using AI for the required extension, briefly state your question, course-based core model, baseline result, and the specific limitation or opportunity you wanted to address.</strong></p>
 <p>Our research question is how the use of AI is associated with students’ performance on an unassisted math test, holding previous GPA and grade level constant. There are three levels of AI use, including the control, GPT Base, and GPT Tutor. We use Session 1 data from non-honor classes. Our baseline model is a multiple linear regression model: <code>Part3Tot ~ Treatment arm + gpa_prev + Year</code>.</p>
 <p>Our baseline model estimate that for students with the same previous GPA and grade level, students in the GPT Tutor group score an average of 5.24% higher on an unassisted math test than students in the control group (p=0.0077), and students in the GPT Base group score an average of 0.55% lower on an unassisted math test than students in the control group (p=0.789). The baseline model explains about 31.9% of the variation in exam score.</p>
@@ -2689,9 +2688,11 @@ font-size: 0.88rem;
 </section>
 <section id="substantive-prompts" class="level2">
 <h2 class="anchored" data-anchor-id="substantive-prompts">Substantive prompts</h2>
-<p>Paste the exact prompts that shaped the extension. Include the customized extension-selection prompt from the checkpoint and any important implementation follow-ups. Delete unused prompt blocks.</p>
 <blockquote class="blockquote">
 <p>A limitation of our project is that the baseline model assumes that the group effect of AI use is the same across the range of previous GPA and grade level in our sample. However, our box plots suggest that the group effect of AI use may differ for different grade levels. What extension could help address this limitation? Preferably, I would like to use a method covered on Exam SRM but not in this course (Stat 330: Intermediate statistical modeling with R, building on multiple linear regression. Students use matrix notation to understand regression models; assess assumptions, diagnostics, influence, and multicollinearity; compare and validate models using model-selection and predictive-performance methods; and extend regression through interactions, nonlinear predictors, and logistic regression. The course emphasizes the distinction between explanation and prediction, the tradeoff between interpretability and predictive performance, and the responsible interpretation and communication of statistical evidence.) What extension could help address this limitation? Preferably, I would like to use a method covered on Exam SRM but not in this course.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Please give us R code to be able to run the randomforest exetention as cross validation as you described it, given the variable names we provided to you.</p>
 </blockquote>
 </section>
 <section id="my-decisions" class="level2">
@@ -2707,10 +2708,11 @@ font-size: 0.88rem;
 <section id="independent-verification" class="level2">
 <h2 class="anchored" data-anchor-id="independent-verification">Independent verification</h2>
 <ol type="1">
-<li><strong>Check and result:</strong> We will check the code written by AI using the official document for the R package randomForest. Specifically, we will verify how random forest regressions generate predictions and what each parameter is doing in the code. We will compare the AI-generated code with the document. Link to the document: <a href="https://cran.r-project.org/web/packages/randomForest/randomForest.pdf" class="uri">https://cran.r-project.org/web/packages/randomForest/randomForest.pdf</a>.</li>
-<li><strong>Check and result:</strong> Rather than blindly trusting the AI output, we will copy all AI code and run it ourselves in R-studio and/ or positron. This will allow us to verify that the AI code is accurate and runs how we want it to, as well as verify that the expected output of the AI code is accurate. We will also compare the cross-validated RMSE of the random forest regression model with that of our baseline model. If the random forest regression model had a significantly smaller cross-validated RMSE, we could know that there are some elements that the baseline model fail to capture. If there was not a big difference in the cross-validated RMSE, then we could know that a more complicated model is not necessary.</li>
+<li><strong>Check 1:</strong> We will check the code written by AI using the official document for the R package randomForest. Specifically, we will verify how random forest regressions generate predictions and what each parameter is doing in the code. We will compare the AI-generated code with the document. Link to the document: <a href="https://cran.r-project.org/web/packages/randomForest/randomForest.pdf" class="uri">https://cran.r-project.org/web/packages/randomForest/randomForest.pdf</a>.</li>
+<li><strong>Check 2:</strong> Rather than blindly trusting the AI output, we will copy all AI code and run it ourselves in R-studio and/ or positron. This will allow us to verify that the AI code is accurate and runs how we want it to, as well as verify that the expected output of the AI code is accurate. We will also compare the cross-validated RMSE of the random forest regression model with that of our baseline model. If the random forest regression model had a significantly smaller cross-validated RMSE, we could know that there are some elements that the baseline model fail to capture. If there was not a big difference in the cross-validated RMSE, then we could know that a more complicated model is not necessary.</li>
+<li><strong>Results:</strong> We observed that the AI code deviated from the official document for the R package randomForest by using the ranger package, whereas the manual documented the randomForest package. Upon further investigation, we believe the results of these packages would be the same. We also noted that the numerical model constraint decisions (such as number of trees and minimum node size) aligned with the manual’s recommendations. We also verified that the code ran as expected when ran independently in R-studio.</li>
+<li><strong>Evaluation:</strong> The resulting difference in CV RMSE between the random forest model and our baseline model was small (.31 of difference), with CV RMSE actually favoring the baseline model. Because of this, it is our conclusion that the more complex random forest model is not necessary to explain the data</li>
 </ol>
-<p>Link or cite verification sources where appropriate. A second AI response does not count as independent verification.</p>
 </section>
 <section id="remaining-limitation" class="level2">
 <h2 class="anchored" data-anchor-id="remaining-limitation">Remaining limitation</h2>
@@ -2718,7 +2720,7 @@ font-size: 0.88rem;
 </section>
 <section id="other-ai-use-if-any" class="level2">
 <h2 class="anchored" data-anchor-id="other-ai-use-if-any">Other AI use, if any</h2>
-<p>We also used Copilot and ChatGPT in this project, primarily for debugging code as well as asking it a few higher-level concept questions about the ideas at play to make sure we were on the right track and understood everything properly.</p>
+<p>We also used Copilot and ChatGPT in this project, primarily for debugging or code as well as asking it a few higher-level concept questions about the ideas at play to make sure we were on the right track and understood everything properly.</p>
 
 
 </section>
